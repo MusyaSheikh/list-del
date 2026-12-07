@@ -70,6 +70,15 @@ export function BellIcon({ size = 14 }: { size?: number }) {
   );
 }
 
+export function CalendarIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+      <rect x="2.75" y="4" width="12.5" height="11.25" rx="2" stroke="currentColor" strokeWidth="1.45" />
+      <path d="M6 2.5V5M12 2.5V5M2.75 7.5H15.25" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function BookmarkIcon({ filled = false, size = 14 }: { filled?: boolean; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">

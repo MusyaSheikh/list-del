@@ -12,8 +12,9 @@ export interface Task {
   title: string;
   description: string;
   category: CategoryId;
-  reminderTime: string | null; // "HH:MM" local time today
-  reminderNotifiedAt: string | null; // ISO date+time key once triggered
+  dueDate: string | null; // "YYYY-MM-DD" local date
+  reminderTime: string | null; // "HH:MM" local time
+  reminderNotifiedAt: string | null; // "YYYY-MM-DD@HH:MM" once triggered
   important: boolean;
   completed: boolean;
   createdAt: number;
@@ -23,6 +24,7 @@ export interface TaskDraft {
   title: string;
   description: string;
   category: CategoryId;
+  dueDate: string | null;
   reminderTime: string | null;
   important: boolean;
 }

@@ -1,8 +1,13 @@
 import { useState, type FormEvent, type RefObject } from 'react';
 import type { CategoryId, TaskDraft } from '../types/task';
 import { CATEGORIES, CATEGORY_MAP } from '../utils/categories';
-import { addMinutesToTime } from '../utils/reminders';
-import { BellIcon, BookmarkIcon, SlidersIcon } from './Icons';
+import {
+  addDaysToIsoDate,
+  addMinutesToTime,
+  formatShortDueDate,
+  toLocalIsoDate,
+} from '../utils/reminders';
+import { BellIcon, BookmarkIcon, CalendarIcon, SlidersIcon } from './Icons';
 
 interface TaskFormProps {
   value: string;
@@ -28,22 +33,26 @@ export function TaskForm({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<CategoryId>('none');
+  const [dueDate, setDueDate] = useState('');
   const [reminderTime, setReminderTime] = useState('');
   const [important, setImportant] = useState(false);
 
   const hasExtras =
     description.trim().length > 0 ||
     category !== 'none' ||
+    dueDate.length > 0 ||
     reminderTime.length > 0 ||
     important;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedTitle = value.trim();
+    const effectiveDueDate = dueDate || (reminderTime ? toLocalIsoDate(new Date()) : null);
     onSubmit({
       title: value,
       description: description.trim(),
       category,
+      dueDate: effectiveDueDate,
       reminderTime: reminderTime || null,
       important,
     });
@@ -51,6 +60,7 @@ export function TaskForm({
     if (trimmedTitle.length > 0) {
       setDescription('');
       setCategory('none');
+      setDueDate('');
       setReminderTime('');
       setImportant(false);
       setDetailsOpen(false);
@@ -61,8 +71,10 @@ export function TaskForm({
   if (validationError) describedByIds.push('task-input-error');
   if (storageError) describedByIds.push('storage-warning');
 
+  const now = new Date();
   const summaryParts: string[] = [];
   if (category !== 'none') summaryParts.push(CATEGORY_MAP[category].label);
+  if (dueDate) summaryParts.push(formatShortDueDate(dueDate, now));
   if (reminderTime) summaryParts.push(reminderTime);
   if (important) summaryParts.push('Главное');
   if (description.trim()) summaryParts.push('с заметкой');
@@ -87,7 +99,7 @@ export function TaskForm({
                 ? summaryParts.join(' · ')
                 : detailsOpen
                   ? 'Скрыть детали'
-                  : 'Заметка, категория, время'}
+                  : 'Заметка, категория, срок'}
             </span>
           </button>
         </div>
@@ -134,39 +146,96 @@ export function TaskForm({
               />
             </div>
 
+            <div className="detail-field">
+              <span className="detail-label" id="composer-category-label">
+                Категория
+              </span>
+              <div
+                className="category-picker"
+                role="radiogroup"
+                aria-labelledby="composer-category-label"
+              >
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={category === cat.id}
+                    className={`category-option${category === cat.id ? ' is-selected' : ''}`}
+                    onClick={() => setCategory(cat.id)}
+                  >
+                    <span
+                      className="cat-dot"
+                      style={{ backgroundColor: cat.colorVar }}
+                      aria-hidden="true"
+                    />
+                    <span>{cat.id === 'none' ? 'Нет' : cat.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="detail-grid">
               <div className="detail-field">
-                <span className="detail-label" id="composer-category-label">
-                  Категория
-                </span>
-                <div
-                  className="category-picker"
-                  role="radiogroup"
-                  aria-labelledby="composer-category-label"
-                >
-                  {CATEGORIES.map((cat) => (
+                <label className="detail-label" htmlFor="new-task-due-date">
+                  Срок / дата напоминания
+                </label>
+                <div className="reminder-controls">
+                  <div className="time-input-wrap">
+                    <CalendarIcon size={14} />
+                    <input
+                      id="new-task-due-date"
+                      type="date"
+                      className="time-input date-input"
+                      value={dueDate}
+                      onChange={(event) => setDueDate(event.target.value)}
+                    />
+                  </div>
+                  <div className="time-presets">
                     <button
-                      key={cat.id}
                       type="button"
-                      role="radio"
-                      aria-checked={category === cat.id}
-                      className={`category-option${category === cat.id ? ' is-selected' : ''}`}
-                      onClick={() => setCategory(cat.id)}
+                      className="preset-btn"
+                      onClick={() => setDueDate(toLocalIsoDate(new Date()))}
                     >
-                      <span
-                        className="cat-dot"
-                        style={{ backgroundColor: cat.colorVar }}
-                        aria-hidden="true"
-                      />
-                      <span>{cat.id === 'none' ? 'Нет' : cat.label}</span>
+                      Сегодня
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      className="preset-btn"
+                      onClick={() => setDueDate(addDaysToIsoDate(new Date(), 1))}
+                    >
+                      Завтра
+                    </button>
+                    <button
+                      type="button"
+                      className="preset-btn"
+                      onClick={() => setDueDate(addDaysToIsoDate(new Date(), 3))}
+                    >
+                      +3 дня
+                    </button>
+                    <button
+                      type="button"
+                      className="preset-btn"
+                      onClick={() => setDueDate(addDaysToIsoDate(new Date(), 7))}
+                    >
+                      +неделя
+                    </button>
+                    {dueDate && (
+                      <button
+                        type="button"
+                        className="preset-btn preset-clear"
+                        onClick={() => setDueDate('')}
+                      >
+                        Убрать
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
               <div className="detail-field">
                 <label className="detail-label" htmlFor="new-task-reminder">
-                  Напоминание сегодня
+                  Время напоминания (по желанию)
                 </label>
                 <div className="reminder-controls">
                   <div className="time-input-wrap">
@@ -183,16 +252,19 @@ export function TaskForm({
                     <button
                       type="button"
                       className="preset-btn"
-                      onClick={() => setReminderTime(addMinutesToTime(new Date(), 30))}
+                      onClick={() => {
+                        setDueDate(toLocalIsoDate(new Date()));
+                        setReminderTime(addMinutesToTime(new Date(), 30));
+                      }}
                     >
                       +30 мин
                     </button>
                     <button
                       type="button"
                       className="preset-btn"
-                      onClick={() => setReminderTime('14:00')}
+                      onClick={() => setReminderTime('10:00')}
                     >
-                      14:00
+                      10:00
                     </button>
                     <button
                       type="button"

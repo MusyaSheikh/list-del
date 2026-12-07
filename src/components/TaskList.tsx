@@ -1,8 +1,20 @@
 import { useState, type FormEvent } from 'react';
 import type { CategoryId, Task, TaskDraft, ViewMode } from '../types/task';
 import { CATEGORIES, CATEGORY_MAP } from '../utils/categories';
-import { addMinutesToTime, formatReminderStatus } from '../utils/reminders';
-import { BellIcon, BookmarkIcon, CheckIcon, EditIcon, TrashIcon } from './Icons';
+import {
+  addDaysToIsoDate,
+  addMinutesToTime,
+  formatScheduleStatus,
+  toLocalIsoDate,
+} from '../utils/reminders';
+import {
+  BellIcon,
+  BookmarkIcon,
+  CalendarIcon,
+  CheckIcon,
+  EditIcon,
+  TrashIcon,
+} from './Icons';
 
 interface TaskListProps {
   tasks: Task[];
@@ -52,6 +64,7 @@ function TaskRow({
   const [draftTitle, setDraftTitle] = useState(task.title);
   const [draftDescription, setDraftDescription] = useState(task.description);
   const [draftCategory, setDraftCategory] = useState<CategoryId>(task.category);
+  const [draftDueDate, setDraftDueDate] = useState(task.dueDate ?? '');
   const [draftReminder, setDraftReminder] = useState(task.reminderTime ?? '');
   const [draftImportant, setDraftImportant] = useState(task.important);
   const [titleError, setTitleError] = useState(false);
@@ -60,6 +73,7 @@ function TaskRow({
     setDraftTitle(task.title);
     setDraftDescription(task.description);
     setDraftCategory(task.category);
+    setDraftDueDate(task.dueDate ?? '');
     setDraftReminder(task.reminderTime ?? '');
     setDraftImportant(task.important);
     setTitleError(false);
@@ -73,10 +87,12 @@ function TaskRow({
       setTitleError(true);
       return;
     }
+    const effectiveDueDate = draftDueDate || (draftReminder ? toLocalIsoDate(new Date()) : null);
     onUpdate(task.id, {
       title: cleanTitle,
       description: draftDescription.trim(),
       category: draftCategory,
+      dueDate: effectiveDueDate,
       reminderTime: draftReminder || null,
       important: draftImportant,
     });
@@ -84,14 +100,14 @@ function TaskRow({
   };
 
   const categoryMeta = CATEGORY_MAP[task.category];
-  const reminderInfo =
-    task.reminderTime && !task.completed
-      ? formatReminderStatus(task.reminderTime, now)
-      : task.reminderTime
-        ? { isOverdue: false, isDueNow: false, label: task.reminderTime }
-        : null;
+  const scheduleInfo = formatScheduleStatus(
+    task.dueDate,
+    task.reminderTime,
+    now,
+    task.completed
+  );
 
-  const hasMeta = task.category !== 'none' || Boolean(task.reminderTime) || task.important;
+  const hasMeta = task.category !== 'none' || Boolean(scheduleInfo) || task.important;
 
   if (editing) {
     return (
@@ -129,31 +145,81 @@ function TaskRow({
             />
           </div>
 
+          <div className="detail-field">
+            <span className="detail-label">Категория</span>
+            <div className="category-picker">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`category-option${draftCategory === cat.id ? ' is-selected' : ''}`}
+                  onClick={() => setDraftCategory(cat.id)}
+                >
+                  <span
+                    className="cat-dot"
+                    style={{ backgroundColor: cat.colorVar }}
+                    aria-hidden="true"
+                  />
+                  <span>{cat.id === 'none' ? 'Нет' : cat.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="detail-grid">
             <div className="detail-field">
-              <span className="detail-label">Категория</span>
-              <div className="category-picker">
-                {CATEGORIES.map((cat) => (
+              <label className="detail-label" htmlFor={`edit-date-${task.id}`}>
+                Срок / дата
+              </label>
+              <div className="reminder-controls">
+                <div className="time-input-wrap">
+                  <CalendarIcon size={14} />
+                  <input
+                    id={`edit-date-${task.id}`}
+                    type="date"
+                    className="time-input date-input"
+                    value={draftDueDate}
+                    onChange={(event) => setDraftDueDate(event.target.value)}
+                  />
+                </div>
+                <div className="time-presets">
                   <button
-                    key={cat.id}
                     type="button"
-                    className={`category-option${draftCategory === cat.id ? ' is-selected' : ''}`}
-                    onClick={() => setDraftCategory(cat.id)}
+                    className="preset-btn"
+                    onClick={() => setDraftDueDate(toLocalIsoDate(new Date()))}
                   >
-                    <span
-                      className="cat-dot"
-                      style={{ backgroundColor: cat.colorVar }}
-                      aria-hidden="true"
-                    />
-                    <span>{cat.id === 'none' ? 'Нет' : cat.label}</span>
+                    Сегодня
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    className="preset-btn"
+                    onClick={() => setDraftDueDate(addDaysToIsoDate(new Date(), 1))}
+                  >
+                    Завтра
+                  </button>
+                  <button
+                    type="button"
+                    className="preset-btn"
+                    onClick={() => setDraftDueDate(addDaysToIsoDate(new Date(), 7))}
+                  >
+                    +неделя
+                  </button>
+                  {draftDueDate && (
+                    <button
+                      type="button"
+                      className="preset-btn preset-clear"
+                      onClick={() => setDraftDueDate('')}
+                    >
+                      Убрать
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
             <div className="detail-field">
               <label className="detail-label" htmlFor={`edit-time-${task.id}`}>
-                Напоминание
+                Время напоминания
               </label>
               <div className="reminder-controls">
                 <div className="time-input-wrap">
@@ -170,7 +236,10 @@ function TaskRow({
                   <button
                     type="button"
                     className="preset-btn"
-                    onClick={() => setDraftReminder(addMinutesToTime(new Date(), 30))}
+                    onClick={() => {
+                      setDraftDueDate(toLocalIsoDate(new Date()));
+                      setDraftReminder(addMinutesToTime(new Date(), 30));
+                    }}
                   >
                     +30 мин
                   </button>
@@ -274,12 +343,16 @@ function TaskRow({
                   <span>{categoryMeta.label}</span>
                 </span>
               )}
-              {reminderInfo && (
+              {scheduleInfo && (
                 <span
-                  className={`meta-item meta-reminder${reminderInfo.isOverdue ? ' is-overdue' : ''}${reminderInfo.isDueNow ? ' is-due' : ''}`}
+                  className={`meta-item meta-reminder${scheduleInfo.isOverdue ? ' is-overdue' : ''}${scheduleInfo.isDueNow ? ' is-due' : ''}`}
                 >
-                  <BellIcon size={12} />
-                  <span>{reminderInfo.label}</span>
+                  {scheduleInfo.hasReminder ? (
+                    <BellIcon size={12} />
+                  ) : (
+                    <CalendarIcon size={12} />
+                  )}
+                  <span>{scheduleInfo.label}</span>
                 </span>
               )}
             </span>

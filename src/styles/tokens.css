@@ -1,5 +1,6 @@
 :root,
 :root[data-theme='paper'] {
+  color-scheme: light;
   /* Palette — archival warm ivory paper on stone desk */
   --desk: #E9E6DF;
   --paper: #FFFCF5;
@@ -47,6 +48,7 @@
 }
 
 :root[data-theme='dusk'] {
+  color-scheme: dark;
   /* Evening warm slate stationery theme */
   --desk: #161715;
   --paper: #20221F;

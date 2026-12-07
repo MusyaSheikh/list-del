@@ -3,20 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#E9E6DF" />
+    <title>Лист дел — онлайн список задач и бумажный ежедневник</title>
     <meta
       name="description"
-      content="Лист дел — спокойный русскоязычный список задач в образе разворота бумажного ежедневника."
+      content="Лист дел — бесплатный русскоязычный список задач в образе бумажного ежедневника: заметки, категории, сроки на любой день, напоминания, таймер фокуса и хранение в браузере без регистрации."
     />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23FFFCF5' stroke='%23D9D5C9' stroke-width='1.5'/%3E%3Cline x1='9.5' y1='4' x2='9.5' y2='28' stroke='%23C78675' stroke-width='1.5'/%3E%3Crect x='14' y='11' width='11' height='11' rx='2.5' fill='%232447C6'/%3E%3Cpath d='M16.8 16.6l2 2 3.8-4.2' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    <meta
+      name="keywords"
+      content="лист дел, список задач, ежедневник онлайн, планировщик задач, to-do list, напоминания, категории задач, таймер фокуса, без регистрации"
     />
-    <title>Лист дел</title>
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta name="application-name" content="Лист дел" />
+    <meta name="theme-color" content="#E9E6DF" />
+    <link rel="canonical" href="http://144.31.136.17:8088/" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./og-cover.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="Лист дел" />
+    <meta property="og:title" content="Лист дел — онлайн список задач и бумажный ежедневник" />
+    <meta
+      property="og:description"
+      content="Спокойный планировщик дел в браузере без регистрации: заметки, категории, сроки на нужную дату, напоминания, таймер фокуса и тёмная бумага."
+    />
+    <meta property="og:url" content="http://144.31.136.17:8088/" />
+    <meta property="og:image" content="http://144.31.136.17:8088/og-cover.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Лист дел — разворот бумажного ежедневника со списком задач, категориями и сроками" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Лист дел — онлайн список задач и бумажный ежедневник" />
+    <meta
+      name="twitter:description"
+      content="Бесплатный список задач в образе бумажного ежедневника: описания, категории, сроки, напоминания и фокус-таймер локально в браузере."
+    />
+    <meta name="twitter:image" content="http://144.31.136.17:8088/og-cover.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Лист дел",
+        "alternateName": "Лист дел — бумажный ежедневник онлайн",
+        "url": "http://144.31.136.17:8088/",
+        "inLanguage": "ru",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and localStorage for persistence",
+        "isAccessibleForFree": true,
+        "description": "Одностраничный русскоязычный список задач в образе разворота бумажного ежедневника с заметками, категориями, сроками на любой день, напоминаниями и таймером фокуса.",
+        "image": "http://144.31.136.17:8088/og-cover.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "RUB"
+        },
+        "featureList": [
+          "Быстрое добавление задач по Enter без регистрации",
+          "Описания и заметки к задачам",
+          "Разделение и группировка по категориям",
+          "Сроки выполнения на любую дату и напоминания по времени",
+          "Таймер фокуса на 25 минут и режим вечерней бумаги",
+          "Локальное сохранение списка в браузере"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 720px; margin: 48px auto; padding: 24px; font-family: Georgia, serif; color: #242620;">
+        <h1>Лист дел — онлайн список задач и бумажный ежедневник</h1>
+        <p>
+          Лист дел помогает записывать задачи, добавлять заметки, делить дела по категориям,
+          ставить сроки на нужную дату и получать напоминания прямо в браузере без регистрации.
+        </p>
+        <p>Для работы приложения включите JavaScript в настройках браузера.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

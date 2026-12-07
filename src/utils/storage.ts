@@ -5,6 +5,7 @@ const STORAGE_KEY = 'list-del:tasks:v1';
 const THEME_KEY = 'list-del:theme:v1';
 const PROBE_KEY = 'list-del:storage-probe';
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 function normalizeTask(value: unknown, fallbackIndex: number): Task | null {
@@ -25,6 +26,10 @@ function normalizeTask(value: unknown, fallbackIndex: number): Task | null {
     title: c.title,
     description: typeof c.description === 'string' ? c.description : '',
     category: isCategoryId(c.category) ? c.category : 'none',
+    dueDate:
+      typeof c.dueDate === 'string' && DATE_RE.test(c.dueDate)
+        ? c.dueDate
+        : null,
     reminderTime:
       typeof c.reminderTime === 'string' && TIME_RE.test(c.reminderTime)
         ? c.reminderTime

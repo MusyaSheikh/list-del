@@ -1,15 +1,27 @@
 import type { Task } from '../types/task';
+import { formatShortDueDate } from '../utils/reminders';
 import { BellIcon, CheckIcon, CloseIcon } from './Icons';
 
 interface ReminderToastProps {
   task: Task | null;
+  now: Date;
   onComplete: (id: string) => void;
   onSnooze: (id: string) => void;
+  onSnoozeTomorrow: (id: string) => void;
   onDismiss: () => void;
 }
 
-export function ReminderToast({ task, onComplete, onSnooze, onDismiss }: ReminderToastProps) {
+export function ReminderToast({
+  task,
+  now,
+  onComplete,
+  onSnooze,
+  onSnoozeTomorrow,
+  onDismiss,
+}: ReminderToastProps) {
   if (!task) return null;
+
+  const datePart = task.dueDate ? `${formatShortDueDate(task.dueDate, now)} · ` : '';
 
   return (
     <div className="reminder-toast" role="alertdialog" aria-label="Напоминание о задаче">
@@ -18,7 +30,10 @@ export function ReminderToast({ task, onComplete, onSnooze, onDismiss }: Reminde
         <div className="reminder-toast-top">
           <span className="reminder-toast-kicker">
             <BellIcon size={13} />
-            <span>Напоминание · {task.reminderTime}</span>
+            <span>
+              Напоминание · {datePart}
+              {task.reminderTime}
+            </span>
           </span>
           <button
             type="button"
@@ -47,7 +62,14 @@ export function ReminderToast({ task, onComplete, onSnooze, onDismiss }: Reminde
             className="toast-secondary-btn"
             onClick={() => onSnooze(task.id)}
           >
-            Отложить +15 мин
+            +15 мин
+          </button>
+          <button
+            type="button"
+            className="toast-secondary-btn"
+            onClick={() => onSnoozeTomorrow(task.id)}
+          >
+            На завтра
           </button>
         </div>
       </div>

@@ -1,0 +1,19 @@
+{
+  "name": "Лист дел — ежедневник и список задач",
+  "short_name": "Лист дел",
+  "description": "Одностраничный русскоязычный список задач в образе разворота бумажного ежедневника.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E9E6DF",
+  "theme_color": "#E9E6DF",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

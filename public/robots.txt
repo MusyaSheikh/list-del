@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: http://144.31.136.17:8088/sitemap.xml

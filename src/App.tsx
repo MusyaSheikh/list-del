@@ -14,7 +14,12 @@ import type {
 } from './types/task';
 import { formatCalendarDate, msUntilNextLocalMidnight } from './utils/date';
 import { createTaskId } from './utils/id';
-import { addMinutesToTime, playSoftChime } from './utils/reminders';
+import {
+  addDaysToIsoDate,
+  addMinutesToSchedule,
+  playSoftChime,
+  toLocalIsoDate,
+} from './utils/reminders';
 import { loadTasks, loadTheme, saveTasks, saveTheme } from './utils/storage';
 
 const EMPTY_INPUT_ERROR = 'Введите название задачи';
@@ -124,17 +129,20 @@ export function App() {
 
   // Reminder engine: triggers gentle chime, paper toast, and optional browser notification
   useEffect(() => {
-    const dateKey = formatCalendarDate(now).isoDate;
+    const dateKey = toLocalIsoDate(now);
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const currentHHMM = `${hh}:${mm}`;
 
-    const dueTask = tasks.find(
-      (task) =>
-        !task.completed &&
+    const dueTask = tasks.find((task) => {
+      if (task.completed || !task.reminderTime) return false;
+      const targetDate = task.dueDate ?? dateKey;
+      if (targetDate !== dateKey) return false;
+      return (
         task.reminderTime === currentHHMM &&
         task.reminderNotifiedAt !== `${dateKey}@${currentHHMM}`
-    );
+      );
+    });
 
     if (!dueTask) return;
 
@@ -219,6 +227,7 @@ export function App() {
         title: trimmed,
         description: draft.description.trim(),
         category: draft.category,
+        dueDate: draft.dueDate,
         reminderTime: draft.reminderTime,
         reminderNotifiedAt: null,
         important: draft.important,
@@ -279,14 +288,16 @@ export function App() {
     (id: string, draft: TaskDraft) => {
       const nextTasks = tasks.map((task) => {
         if (task.id !== id) return task;
-        const reminderChanged = task.reminderTime !== draft.reminderTime;
+        const scheduleChanged =
+          task.dueDate !== draft.dueDate || task.reminderTime !== draft.reminderTime;
         return {
           ...task,
           title: draft.title.trim(),
           description: draft.description.trim(),
           category: draft.category,
+          dueDate: draft.dueDate,
           reminderTime: draft.reminderTime,
-          reminderNotifiedAt: reminderChanged ? null : task.reminderNotifiedAt,
+          reminderNotifiedAt: scheduleChanged ? null : task.reminderNotifiedAt,
           important: draft.important,
         };
       });
@@ -300,16 +311,42 @@ export function App() {
 
   const handleSnoozeReminder = useCallback(
     (id: string) => {
-      const nextTime = addMinutesToTime(new Date(), 15);
+      const next = addMinutesToSchedule(new Date(), 15);
       const nextTasks = tasks.map((task) =>
         task.id === id
-          ? { ...task, reminderTime: nextTime, reminderNotifiedAt: null }
+          ? {
+              ...task,
+              dueDate: next.dueDate,
+              reminderTime: next.reminderTime,
+              reminderNotifiedAt: null,
+            }
           : task
       );
       setTasks(nextTasks);
       persistNextTasks(nextTasks);
       setActiveReminderId(null);
-      announce(`Напоминание отложено на ${nextTime}`);
+      announce(`Напоминание отложено на ${next.reminderTime}`);
+    },
+    [tasks, persistNextTasks, announce]
+  );
+
+  const handleSnoozeTomorrow = useCallback(
+    (id: string) => {
+      const tomorrowIso = addDaysToIsoDate(new Date(), 1);
+      const nextTasks = tasks.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              dueDate: tomorrowIso,
+              reminderTime: task.reminderTime ?? '09:00',
+              reminderNotifiedAt: null,
+            }
+          : task
+      );
+      setTasks(nextTasks);
+      persistNextTasks(nextTasks);
+      setActiveReminderId(null);
+      announce('Напоминание перенесено на завтра');
     },
     [tasks, persistNextTasks, announce]
   );
@@ -471,8 +508,10 @@ export function App() {
 
       <ReminderToast
         task={activeReminderTask}
+        now={now}
         onComplete={handleToggleTask}
         onSnooze={handleSnoozeReminder}
+        onSnoozeTomorrow={handleSnoozeTomorrow}
         onDismiss={() => setActiveReminderId(null)}
       />
     </div>
