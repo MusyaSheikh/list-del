@@ -1,0 +1,35 @@
+:root {
+  /* Palette — exact specification tokens + calibrated paper ramp */
+  --desk: #E9E6DF;
+  --paper: #FFFCF5;
+  --paper-surface: #FFFFFF;
+  --paper-hover: #F2EEE3;
+  --ink: #242620;
+  --ink-secondary: #5C6059;
+  --cobalt: #2447C6;
+  --cobalt-hover: #1D3BA8;
+  --cobalt-active: #16308D;
+  --rule: #D9D5C9;
+  --control-border: #949083;
+  --control-border-hover: #6E6A5F;
+  --margin-line: #C78675;
+  --sheet-edge: rgba(36, 38, 32, 0.09);
+  --error: #A63429;
+  --warning-bg: #FAF0EB;
+  --warning-border: #D9AA9B;
+
+  /* Typography */
+  --font-serif: 'PT Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --radius-sheet: 4px;
+  --radius-control: 8px;
+  --radius-checkbox: 5px;
+  --radius-stamp: 4px;
+
+  /* Motion */
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-stamp: 175ms;
+}

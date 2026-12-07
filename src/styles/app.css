@@ -1,0 +1,647 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--desk);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Desk canvas & archival paper sheet */
+.desk {
+  min-height: 100dvh;
+  padding: 56px 24px 64px;
+}
+
+.sheet {
+  max-width: 1040px;
+  width: 100%;
+  min-height: 600px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: var(--paper);
+  border: 1px solid var(--sheet-edge);
+  border-radius: var(--radius-sheet);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(36, 38, 32, 0.05),
+    0 12px 30px -14px rgba(36, 38, 32, 0.1),
+    0 28px 60px -28px rgba(36, 38, 32, 0.08);
+  display: grid;
+  grid-template-columns: 184px 1px minmax(0, 1fr);
+  column-gap: 32px;
+  align-items: stretch;
+}
+
+/* Left calendar margin column */
+.calendar-col {
+  position: sticky;
+  top: 40px;
+  align-self: start;
+  height: clamp(380px, calc(100dvh - 168px), 520px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.calendar-date {
+  padding-top: 6px;
+}
+
+.date-time {
+  display: block;
+}
+
+.date-desktop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.date-mobile {
+  display: none;
+}
+
+.date-month {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}
+
+.date-day {
+  font-family: var(--font-serif);
+  font-size: 96px;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.date-weekday {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+}
+
+/* Signature progress stamp */
+.progress-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 9px 13px;
+  border-radius: var(--radius-stamp);
+  border: 1.5px solid rgba(36, 38, 32, 0.28);
+  background-color: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(36, 38, 32, 0.06);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  transform-origin: center center;
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--duration-stamp);
+  transition-timing-function: var(--ease-ui);
+}
+
+.progress-stamp.is-complete {
+  background-color: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.stamp-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.stamp-label {
+  white-space: nowrap;
+}
+
+@keyframes stamp-press {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progress-stamp.is-stamping {
+    animation: stamp-press var(--duration-stamp) var(--ease-ui) 1;
+  }
+}
+
+/* Muted terracotta margin line */
+.margin-rule {
+  width: 1px;
+  background-color: var(--margin-line);
+  align-self: stretch;
+}
+
+/* Right workspace */
+.workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-header {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 62px;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+/* Task creation form */
+.task-form-block {
+  margin-bottom: 24px;
+}
+
+.task-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.task-form-label {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+}
+
+.task-form-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.task-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background-color: var(--paper-surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.4;
+  transition-property: border-color, background-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-ui);
+}
+
+.task-input::placeholder {
+  color: var(--ink-secondary);
+  opacity: 0.82;
+}
+
+.task-input.has-error {
+  border-color: var(--error);
+}
+
+@media (hover: hover) {
+  .task-input:hover:not(:focus) {
+    border-color: var(--control-border-hover);
+  }
+}
+
+.task-input:focus {
+  outline: none;
+  border-color: var(--cobalt);
+}
+
+.task-input:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.add-button {
+  flex: 0 0 auto;
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: var(--cobalt);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-ui);
+}
+
+@media (hover: hover) {
+  .add-button:hover {
+    background-color: var(--cobalt-hover);
+  }
+}
+
+.add-button:active {
+  background-color: var(--cobalt-active);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .add-button:not(:disabled):active {
+    transform: scale(0.96);
+  }
+}
+
+.add-button:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.form-error {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--error);
+}
+
+.storage-warning {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--warning-border);
+  background-color: var(--warning-bg);
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* Ruled paper task list */
+.task-list-section {
+  border-top: 1px solid var(--rule);
+}
+
+.empty-state {
+  min-height: 60px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+}
+
+.empty-state-text {
+  margin: 0;
+  font-size: 17.5px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task-row {
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 44x44 accessible checkbox hit target with 22px visible square optically aligned left */
+.checkbox-hit {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-left: -11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.task-checkbox {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkbox-box {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-checkbox);
+  border: 1.5px solid var(--control-border);
+  background-color: var(--paper-surface);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition-property: background-color, border-color, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-ui);
+}
+
+.checkbox-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.75);
+  transition-property: opacity, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-ui);
+}
+
+.task-checkbox:checked + .checkbox-box {
+  background-color: var(--cobalt);
+  border-color: var(--cobalt);
+}
+
+.task-checkbox:checked + .checkbox-box .checkbox-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: hover) {
+  .task-toggle:hover .task-checkbox:not(:checked) + .checkbox-box {
+    border-color: var(--cobalt);
+  }
+}
+
+.task-checkbox:focus-visible + .checkbox-box {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+.task-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 4px 9px 0;
+  font-size: 17.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition-property: color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-ui);
+}
+
+.task-row.is-completed .task-title {
+  color: var(--ink-secondary);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(92, 96, 89, 0.72);
+}
+
+/* Always-visible 44x44 outline trash button */
+.delete-button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-right: -11px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, color, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-ui);
+}
+
+@media (hover: hover) {
+  .delete-button:hover {
+    background-color: var(--paper-hover);
+    color: var(--ink);
+  }
+}
+
+.delete-button:active {
+  background-color: var(--paper-hover);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .delete-button:not(:disabled):active {
+    transform: scale(0.96);
+  }
+}
+
+.delete-button:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+/* Tablet refinement (720px–900px) */
+@media (max-width: 900px) and (min-width: 720px) {
+  .desk {
+    padding: 36px 20px 48px;
+  }
+
+  .sheet {
+    padding: 32px;
+    grid-template-columns: 164px 1px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .date-day {
+    font-size: 84px;
+  }
+
+  .page-title {
+    font-size: 56px;
+  }
+}
+
+/* Mobile layout (< 720px) */
+@media (max-width: 719px) {
+  .desk {
+    padding: 12px 10px 28px;
+  }
+
+  .sheet {
+    min-height: calc(100dvh - 40px);
+    padding: 16px;
+    border-radius: 6px;
+    display: block;
+  }
+
+  .calendar-col {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding-bottom: 14px;
+  }
+
+  .calendar-date {
+    padding-top: 0;
+  }
+
+  .date-desktop {
+    display: none;
+  }
+
+  .date-mobile {
+    display: inline;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .progress-stamp {
+    padding: 6px 10px;
+    font-size: 13.5px;
+  }
+
+  .margin-rule {
+    width: 100%;
+    height: 1px;
+    margin-bottom: 20px;
+  }
+
+  .workspace-header {
+    margin-bottom: 20px;
+  }
+
+  .page-title {
+    font-size: 42px;
+    line-height: 1.06;
+  }
+
+  .task-form-block {
+    margin-bottom: 20px;
+  }
+
+  .checkbox-hit {
+    margin-left: -10px;
+  }
+
+  .delete-button {
+    margin-right: -10px;
+  }
+}
+
+/* Compact phone (< 480px) — Add button stacks to full-width row */
+@media (max-width: 479px) {
+  .desk {
+    padding: 8px 8px 24px;
+  }
+
+  .task-form-controls {
+    flex-direction: column;
+  }
+
+  .task-input {
+    padding: 0 12px;
+    font-size: 16px;
+  }
+
+  .add-button {
+    width: 100%;
+  }
+
+  .stamp-label {
+    white-space: normal;
+  }
+}
+
+/* Reduced motion: final states appear immediately */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
