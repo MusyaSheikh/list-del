@@ -1,18 +1,40 @@
-import type { StorageLoadResult, Task } from '../types/task';
+import type { PaperTheme, StorageLoadResult, Task } from '../types/task';
+import { isCategoryId } from './categories';
 
 const STORAGE_KEY = 'list-del:tasks:v1';
+const THEME_KEY = 'list-del:theme:v1';
 const PROBE_KEY = 'list-del:storage-probe';
 
-function isValidTask(value: unknown): value is Task {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.id === 'string' &&
-    candidate.id.length > 0 &&
-    typeof candidate.title === 'string' &&
-    candidate.title.trim().length > 0 &&
-    typeof candidate.completed === 'boolean'
-  );
+const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+function normalizeTask(value: unknown, fallbackIndex: number): Task | null {
+  if (!value || typeof value !== 'object') return null;
+  const c = value as Record<string, unknown>;
+  if (
+    typeof c.id !== 'string' ||
+    c.id.length === 0 ||
+    typeof c.title !== 'string' ||
+    c.title.trim().length === 0 ||
+    typeof c.completed !== 'boolean'
+  ) {
+    return null;
+  }
+
+  return {
+    id: c.id,
+    title: c.title,
+    description: typeof c.description === 'string' ? c.description : '',
+    category: isCategoryId(c.category) ? c.category : 'none',
+    reminderTime:
+      typeof c.reminderTime === 'string' && TIME_RE.test(c.reminderTime)
+        ? c.reminderTime
+        : null,
+    reminderNotifiedAt:
+      typeof c.reminderNotifiedAt === 'string' ? c.reminderNotifiedAt : null,
+    important: typeof c.important === 'boolean' ? c.important : false,
+    completed: c.completed,
+    createdAt: typeof c.createdAt === 'number' ? c.createdAt : fallbackIndex,
+  };
 }
 
 export function canPersistToStorage(): boolean {
@@ -39,7 +61,10 @@ export function loadTasks(): StorageLoadResult {
       return { tasks: [], storageError: !writable };
     }
 
-    const tasks = parsed.filter(isValidTask);
+    const tasks = parsed
+      .map((item, idx) => normalizeTask(item, idx))
+      .filter((item): item is Task => item !== null);
+
     return { tasks, storageError: !writable };
   } catch {
     return { tasks: [], storageError: true };
@@ -52,5 +77,22 @@ export function saveTasks(tasks: Task[]): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+export function loadTheme(): PaperTheme {
+  try {
+    const raw = window.localStorage.getItem(THEME_KEY);
+    return raw === 'dusk' ? 'dusk' : 'paper';
+  } catch {
+    return 'paper';
+  }
+}
+
+export function saveTheme(theme: PaperTheme): void {
+  try {
+    window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // ignore storage errors for theme preference
   }
 }

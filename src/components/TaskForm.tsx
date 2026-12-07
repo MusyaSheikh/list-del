@@ -1,37 +1,96 @@
-import type { FormEvent, RefObject } from 'react';
+import { useState, type FormEvent, type RefObject } from 'react';
+import type { CategoryId, TaskDraft } from '../types/task';
+import { CATEGORIES, CATEGORY_MAP } from '../utils/categories';
+import { addMinutesToTime } from '../utils/reminders';
+import { BellIcon, BookmarkIcon, SlidersIcon } from './Icons';
 
 interface TaskFormProps {
   value: string;
   validationError: string | null;
   storageError: boolean;
+  notificationPermission: NotificationPermission | 'unsupported';
   inputRef: RefObject<HTMLInputElement | null>;
   onChange: (value: string) => void;
-  onSubmit: () => void;
+  onSubmit: (draft: TaskDraft) => void;
+  onRequestNotifications: () => void;
 }
 
 export function TaskForm({
   value,
   validationError,
   storageError,
+  notificationPermission,
   inputRef,
   onChange,
   onSubmit,
+  onRequestNotifications,
 }: TaskFormProps) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState<CategoryId>('none');
+  const [reminderTime, setReminderTime] = useState('');
+  const [important, setImportant] = useState(false);
+
+  const hasExtras =
+    description.trim().length > 0 ||
+    category !== 'none' ||
+    reminderTime.length > 0 ||
+    important;
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    const trimmedTitle = value.trim();
+    onSubmit({
+      title: value,
+      description: description.trim(),
+      category,
+      reminderTime: reminderTime || null,
+      important,
+    });
+
+    if (trimmedTitle.length > 0) {
+      setDescription('');
+      setCategory('none');
+      setReminderTime('');
+      setImportant(false);
+      setDetailsOpen(false);
+    }
   };
 
   const describedByIds: string[] = [];
   if (validationError) describedByIds.push('task-input-error');
   if (storageError) describedByIds.push('storage-warning');
 
+  const summaryParts: string[] = [];
+  if (category !== 'none') summaryParts.push(CATEGORY_MAP[category].label);
+  if (reminderTime) summaryParts.push(reminderTime);
+  if (important) summaryParts.push('Главное');
+  if (description.trim()) summaryParts.push('с заметкой');
+
   return (
     <div className="task-form-block">
       <form className="task-form" onSubmit={handleSubmit} noValidate>
-        <label className="task-form-label" htmlFor="new-task-input">
-          Новая задача
-        </label>
+        <div className="task-form-label-row">
+          <label className="task-form-label" htmlFor="new-task-input">
+            Новая задача
+          </label>
+          <button
+            type="button"
+            className={`details-toggle-btn${detailsOpen || hasExtras ? ' is-active' : ''}`}
+            aria-expanded={detailsOpen}
+            aria-controls="composer-details"
+            onClick={() => setDetailsOpen((open) => !open)}
+          >
+            <SlidersIcon />
+            <span>
+              {summaryParts.length > 0
+                ? summaryParts.join(' · ')
+                : detailsOpen
+                  ? 'Скрыть детали'
+                  : 'Заметка, категория, время'}
+            </span>
+          </button>
+        </div>
 
         <div className="task-form-controls">
           <input
@@ -57,6 +116,131 @@ export function TaskForm({
           <p id="task-input-error" className="form-error" role="alert">
             {validationError}
           </p>
+        )}
+
+        {detailsOpen && (
+          <div id="composer-details" className="composer-details">
+            <div className="detail-field">
+              <label className="detail-label" htmlFor="new-task-description">
+                Описание
+              </label>
+              <textarea
+                id="new-task-description"
+                className="detail-textarea"
+                rows={2}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Подробности, адрес, ссылка или заметка к задаче"
+              />
+            </div>
+
+            <div className="detail-grid">
+              <div className="detail-field">
+                <span className="detail-label" id="composer-category-label">
+                  Категория
+                </span>
+                <div
+                  className="category-picker"
+                  role="radiogroup"
+                  aria-labelledby="composer-category-label"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={category === cat.id}
+                      className={`category-option${category === cat.id ? ' is-selected' : ''}`}
+                      onClick={() => setCategory(cat.id)}
+                    >
+                      <span
+                        className="cat-dot"
+                        style={{ backgroundColor: cat.colorVar }}
+                        aria-hidden="true"
+                      />
+                      <span>{cat.id === 'none' ? 'Нет' : cat.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="detail-field">
+                <label className="detail-label" htmlFor="new-task-reminder">
+                  Напоминание сегодня
+                </label>
+                <div className="reminder-controls">
+                  <div className="time-input-wrap">
+                    <BellIcon size={14} />
+                    <input
+                      id="new-task-reminder"
+                      type="time"
+                      className="time-input"
+                      value={reminderTime}
+                      onChange={(event) => setReminderTime(event.target.value)}
+                    />
+                  </div>
+                  <div className="time-presets">
+                    <button
+                      type="button"
+                      className="preset-btn"
+                      onClick={() => setReminderTime(addMinutesToTime(new Date(), 30))}
+                    >
+                      +30 мин
+                    </button>
+                    <button
+                      type="button"
+                      className="preset-btn"
+                      onClick={() => setReminderTime('14:00')}
+                    >
+                      14:00
+                    </button>
+                    <button
+                      type="button"
+                      className="preset-btn"
+                      onClick={() => setReminderTime('18:00')}
+                    >
+                      18:00
+                    </button>
+                    {reminderTime && (
+                      <button
+                        type="button"
+                        className="preset-btn preset-clear"
+                        onClick={() => setReminderTime('')}
+                      >
+                        Убрать
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="detail-footer">
+              <button
+                type="button"
+                className={`flag-toggle${important ? ' is-flagged' : ''}`}
+                aria-pressed={important}
+                onClick={() => setImportant((prev) => !prev)}
+              >
+                <BookmarkIcon filled={important} size={14} />
+                <span>Главное дело</span>
+              </button>
+
+              {notificationPermission === 'default' && (
+                <button
+                  type="button"
+                  className="notify-permission-btn"
+                  onClick={onRequestNotifications}
+                >
+                  <BellIcon size={13} />
+                  <span>Разрешить системные уведомления</span>
+                </button>
+              )}
+              {notificationPermission === 'granted' && (
+                <span className="notify-status">Уведомления браузера включены</span>
+              )}
+            </div>
+          </div>
         )}
       </form>
 
